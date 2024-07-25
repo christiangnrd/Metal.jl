@@ -110,6 +110,43 @@ function MPSImageGaussianBlur(dev::MTLDevice, sigma::Real)
 end
 
 
+# image manipulation filters #
+
+mutable struct MPSScaleTransform
+    scaleX::Float64
+    scaleY::Float64
+    translateX::Float64
+    translateY::Float64
+
+    MPSScaleTransform(scaleX=0.0, scaleY=0.0, translateX=0.0, translateY=0.0) = new(Float64(scaleX), Float64(scaleY), Float64(translateX), Float64(translateY))
+ end
+ Base.unsafe_convert(::Type{<:Ptr}, st::MPSScaleTransform) = pointer_from_objref(st)
+ unsafe_pointer_to_objref
+
+@objcwrapper immutable=false MPSImageScale <: MPSUnaryImageKernel
+
+@objcproperties MPSImageScale begin
+    @autoproperty scaleTransform::Ptr{Nothing} type=Ptr{MPSScaleTransform} setter=setScaleTransform
+end
+
+@objcwrapper immutable=false MPSImageLanczosScale <: MPSImageScale
+@objcwrapper immutable=false MPSImageBilinearScale <: MPSImageScale
+
+for filt in (:MPSImageLanczosScale, :MPSImageBilinearScale)
+    @eval begin
+        export $filt
+
+        function $(filt)(dev::MTLDevice)
+            kernel = @objc [$filt alloc]::id{$filt}
+            obj = $(filt)(kernel)
+            finalizer(release, obj)
+            @objc [obj::id{$filt} initWithDevice:dev::id{MTLDevice}]::id{$filt}
+            return obj
+        end
+    end
+end
+
+
 ## histogram image filters
 
 # TODO: MPSImageHistogram, MPSImageHistogramEqualization, MPSImageHistogramSpecification
