@@ -115,6 +115,11 @@ end
 # TODO: MPSImageHistogram, MPSImageHistogramEqualization, MPSImageHistogramSpecification
 
 
+## image integral filters #
+
+# TODO: MPSImageIntegral, MPSImageIntegralOfSquares
+
+
 ## image statistics filters
 
 # TODO: MPSImageSatisticsMean, MPSImageSatisticsMeanAndVariance, MPSImageSatisticsMinAndMax
