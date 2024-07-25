@@ -115,6 +115,11 @@ end
 # TODO: MPSImageHistogram, MPSImageHistogramEqualization, MPSImageHistogramSpecification
 
 
+## image statistics filters
+
+# TODO: MPSImageSatisticsMean, MPSImageSatisticsMeanAndVariance, MPSImageSatisticsMinAndMax
+
+
 ## image reduction filters #
 
 # @objcwrapper immutable=false MPSImageReduceUnary <: MPSUnaryImageKernel
