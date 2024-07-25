@@ -94,8 +94,6 @@ for filt in (:MPSImageBox, :MPSImageTent, :MPSImageAreaMin, :MPSImageAreaMax)
     end
 end
 
-## gaussian blur
-
 export MPSImageGaussianBlur
 
 # @objcwrapper immutable=false MPSImageGaussianBlur <: MPSUnaryImageKernel
@@ -108,6 +106,94 @@ function MPSImageGaussianBlur(dev::MTLDevice, sigma::Real)
                                   sigma:sigma::Float32]::id{MPSImageGaussianBlur}
     return obj
 end
+
+@objcwrapper immutable=false MPSImageSobel <: MPSUnaryImageKernel
+# TODO: How to convert property to array?
+# @objcproperties MPSImageSobel begin
+#     @autoproperty colorTransform::Vector{Float32}
+# end
+
+function MPSImageSobel(dev::MTLDevice, transform=DEFAULT_TRANSFORM)
+    kernel = @objc [MPSImageSobel alloc]::id{MPSImageSobel}
+    obj = MPSImageSobel(kernel)
+    finalizer(release, obj)
+    @objc [obj::id{MPSImageSobel} initWithDevice:dev::id{MTLDevice}
+                                      linearGrayColorTransform:transform::Vector{Float32}]::id{MPSImageSobel}
+    return obj
+end
+
+# TODO: MPSImagePyramid, MPSImageLaplacian, MPSImageGaussianPyramid, MPSImageLaplacianPyramid, MPSImageLaplacianPyramidAdd, MPSImageLaplacianPyramidSubtract
+
+
+## histogram image filters
+
+# TODO: MPSImageHistogram, MPSImageHistogramEqualization, MPSImageHistogramSpecification
+
+
+## image threshold filters
+
+@objcwrapper immutable=false MPSImageThresholdBinary <: MPSUnaryImageKernel
+@objcwrapper immutable=false MPSImageThresholdBinaryInverse <: MPSUnaryImageKernel
+@objcwrapper immutable=false MPSImageThresholdToZero <: MPSUnaryImageKernel
+@objcwrapper immutable=false MPSImageThresholdToZeroInverse <: MPSUnaryImageKernel
+@objcwrapper immutable=false MPSImageThresholdTruncate <: MPSUnaryImageKernel
+
+@objcproperties MPSImageThresholdBinary begin
+    @autoproperty thresholdValue::Float32
+    @autoproperty maximumValue::Float32
+    # @autoproperty transform::Float32
+end
+@objcproperties MPSImageThresholdBinaryInverse begin
+    @autoproperty thresholdValue::Float32
+    @autoproperty maximumValue::Float32
+    # @autoproperty transform::Float32
+end
+@objcproperties MPSImageThresholdToZero begin
+    @autoproperty thresholdValue::Float32
+    # @autoproperty transform::Float32
+end
+@objcproperties MPSImageThresholdToZeroInverse begin
+    @autoproperty thresholdValue::Float32
+    # @autoproperty transform::Float32
+end
+@objcproperties MPSImageThresholdTruncate begin
+    @autoproperty thresholdValue::Float32
+    # @autoproperty transform::Float32
+end
+
+for filt in (:MPSImageThresholdBinary, :MPSImageThresholdBinaryInverse)
+    @eval begin
+        function $(filt)(dev::MTLDevice, thresholdValue::Float32, maximumValue::Float32, transform=DEFAULT_TRANSFORM)
+            kernel = @objc [$filt alloc]::id{$filt}
+            obj = $(filt)(kernel)
+            finalizer(release, obj)
+            @objc [obj::id{$filt} initWithDevice:dev::id{MTLDevice}
+                                        thresholdValue:thresholdValue::Float32
+                                        maximumValue:maximumValue::Float32
+                                        linearGrayColorTransform:transform::Vector{Float32}]::id{$filt}
+            return obj
+        end
+    end
+end
+for filt in (:MPSImageThresholdToZero, :MPSImageThresholdToZeroInverse, :MPSImageThresholdTruncate)
+    @eval begin
+        function $(filt)(dev::MTLDevice, thresholdValue::Float32, transform=DEFAULT_TRANSFORM)
+            kernel = @objc [$filt alloc]::id{$filt}
+            obj = $(filt)(kernel)
+            finalizer(release, obj)
+            @objc [obj::id{$filt} initWithDevice:dev::id{MTLDevice}
+                                        thresholdValue:thresholdValue::Float32
+                                        linearGrayColorTransform:transform::Vector{Float32}]::id{$filt}
+            return obj
+        end
+    end
+end
+
+
+
+## image integral filters #
+
+# TODO: MPSImageIntegral, MPSImageIntegralOfSquares
 
 
 # image manipulation filters #
@@ -145,16 +231,6 @@ for filt in (:MPSImageLanczosScale, :MPSImageBilinearScale)
         end
     end
 end
-
-
-## histogram image filters
-
-# TODO: MPSImageHistogram, MPSImageHistogramEqualization, MPSImageHistogramSpecification
-
-
-## image integral filters #
-
-# TODO: MPSImageIntegral, MPSImageIntegralOfSquares
 
 
 ## image statistics filters
