@@ -110,6 +110,11 @@ function MPSImageGaussianBlur(dev::MTLDevice, sigma::Real)
 end
 
 
+## histogram image filters
+
+# TODO: MPSImageHistogram, MPSImageHistogramEqualization, MPSImageHistogramSpecification
+
+
 ## image reduction filters #
 
 # @objcwrapper immutable=false MPSImageReduceUnary <: MPSUnaryImageKernel
