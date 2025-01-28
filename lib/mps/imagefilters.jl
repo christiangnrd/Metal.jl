@@ -107,11 +107,7 @@ function MPSImageGaussianBlur(dev::MTLDevice, sigma::Real)
     return obj
 end
 
-@objcwrapper immutable=false MPSImageSobel <: MPSUnaryImageKernel
-# TODO: How to convert property to array?
-# @objcproperties MPSImageSobel begin
-#     @autoproperty colorTransform::Vector{Float32}
-# end
+# @objcwrapper immutable=false MPSImageSobel <: MPSUnaryImageKernel
 
 function MPSImageSobel(dev::MTLDevice, transform=DEFAULT_TRANSFORM)
     kernel = @objc [MPSImageSobel alloc]::id{MPSImageSobel}
@@ -132,34 +128,11 @@ end
 
 ## image threshold filters
 
-@objcwrapper immutable=false MPSImageThresholdBinary <: MPSUnaryImageKernel
-@objcwrapper immutable=false MPSImageThresholdBinaryInverse <: MPSUnaryImageKernel
-@objcwrapper immutable=false MPSImageThresholdToZero <: MPSUnaryImageKernel
-@objcwrapper immutable=false MPSImageThresholdToZeroInverse <: MPSUnaryImageKernel
-@objcwrapper immutable=false MPSImageThresholdTruncate <: MPSUnaryImageKernel
-
-@objcproperties MPSImageThresholdBinary begin
-    @autoproperty thresholdValue::Float32
-    @autoproperty maximumValue::Float32
-    # @autoproperty transform::Float32
-end
-@objcproperties MPSImageThresholdBinaryInverse begin
-    @autoproperty thresholdValue::Float32
-    @autoproperty maximumValue::Float32
-    # @autoproperty transform::Float32
-end
-@objcproperties MPSImageThresholdToZero begin
-    @autoproperty thresholdValue::Float32
-    # @autoproperty transform::Float32
-end
-@objcproperties MPSImageThresholdToZeroInverse begin
-    @autoproperty thresholdValue::Float32
-    # @autoproperty transform::Float32
-end
-@objcproperties MPSImageThresholdTruncate begin
-    @autoproperty thresholdValue::Float32
-    # @autoproperty transform::Float32
-end
+# @objcwrapper immutable=false MPSImageThresholdBinary <: MPSUnaryImageKernel
+# @objcwrapper immutable=false MPSImageThresholdBinaryInverse <: MPSUnaryImageKernel
+# @objcwrapper immutable=false MPSImageThresholdToZero <: MPSUnaryImageKernel
+# @objcwrapper immutable=false MPSImageThresholdToZeroInverse <: MPSUnaryImageKernel
+# @objcwrapper immutable=false MPSImageThresholdTruncate <: MPSUnaryImageKernel
 
 for filt in (:MPSImageThresholdBinary, :MPSImageThresholdBinaryInverse)
     @eval begin
@@ -198,25 +171,19 @@ end
 
 # image manipulation filters #
 
-mutable struct MPSScaleTransform
-    scaleX::Float64
-    scaleY::Float64
-    translateX::Float64
-    translateY::Float64
+MPSScaleTransform() = new(Float64(0.0), Float64(0.0), Float64(0.0), Float64(0.0))
+MPSScaleTransform(scaleX) = new(Float64(scaleX), Float64(0.0), Float64(0.0), Float64(0.0))
+MPSScaleTransform(scaleX, scaleY) = new(Float64(scaleX), Float64(scaleY), Float64(0.0), Float64(0.0))
+MPSScaleTransform(scaleX, scaleY, translateX) = new(Float64(scaleX), Float64(scaleY), Float64(translateX), Float64(0.0))
+MPSScaleTransform(scaleX, scaleY, translateX, translateY) = new(Float64(scaleX), Float64(scaleY), Float64(translateX), Float64(translateY))
 
-    MPSScaleTransform(scaleX=0.0, scaleY=0.0, translateX=0.0, translateY=0.0) = new(Float64(scaleX), Float64(scaleY), Float64(translateX), Float64(translateY))
- end
- Base.unsafe_convert(::Type{<:Ptr}, st::MPSScaleTransform) = pointer_from_objref(st)
+Base.unsafe_convert(::Type{<:Ptr}, st::MPSScaleTransform) = pointer_from_objref(st)
  unsafe_pointer_to_objref
 
-@objcwrapper immutable=false MPSImageScale <: MPSUnaryImageKernel
+# @objcwrapper immutable=false MPSImageScale <: MPSUnaryImageKernel
 
-@objcproperties MPSImageScale begin
-    @autoproperty scaleTransform::Ptr{Nothing} type=Ptr{MPSScaleTransform} setter=setScaleTransform
-end
-
-@objcwrapper immutable=false MPSImageLanczosScale <: MPSImageScale
-@objcwrapper immutable=false MPSImageBilinearScale <: MPSImageScale
+# @objcwrapper immutable=false MPSImageLanczosScale <: MPSImageScale
+# @objcwrapper immutable=false MPSImageBilinearScale <: MPSImageScale
 
 for filt in (:MPSImageLanczosScale, :MPSImageBilinearScale)
     @eval begin
